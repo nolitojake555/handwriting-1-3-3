@@ -469,7 +469,15 @@ $$\begin{aligned}\sigma &amp;= \frac{150000}{30000} \\ &amp;= \boxed{5\ \text{MP
 <input aria-describedby="variationHelp" id="variationLevel" max="100" min="0" step="1" type="range" value="35">
 <p class="hint" id="variationHelp">Changes letter shape, size, tilt, baseline, and spacing. Nearby letters share a small baseline drift for more natural words. If enabled, pen pressure is varied along each stroke. Preview and print use the same seeded pattern.</p>
 <div class="toolbar"><button class="btn" id="shuffleBtn" type="button">Try another variation pattern</button><span class="small muted" id="variationPattern">Pattern 1</span></div>
-</input></div><div class="ink-effects" id="inkEffectsPanel">
+</input></div>
+<div class="realism-box" id="fatigueBox">
+<label class="checkline"><input id="fatigue" type="checkbox"/> <strong>Fatigue mode</strong>&nbsp;· handwriting gets worse the longer you write</label>
+<div class="row" style="margin-top:12px"><label for="fatigueStrength">How bad it gets</label><strong id="fatigueStrengthText">60%</strong></div>
+<input aria-describedby="fatigueHelp" id="fatigueStrength" max="100" min="0" step="1" type="range" value="60"/>
+<div class="row"><label for="fatigueRamp">Fully tired after about</label><strong id="fatigueRampText">2500 characters</strong></div>
+<input aria-describedby="fatigueHelp" id="fatigueRamp" max="8000" min="200" step="100" type="range" value="2500"/>
+<p class="hint" id="fatigueHelp">Writing starts neat, then gradually gets smaller, leans over, wobbles off the baseline, spaces unevenly and presses lighter. It is based on how many characters (letters and spaces) came before, so the same text always looks the same. Roughly 2,500 characters fills one A4 page at default sizes.</p>
+</div><div class="ink-effects" id="inkEffectsPanel">
 <h3>Realistic ink effects <span class="pill-new">NEW</span></h3>
 <p class="hint">Toggle effects separately to imitate ink soaking into paper, tiny excess-ink spots, or an accidental drag. Only the generated writing is affected, not the original saved samples.</p>
 <div class="effect-switches">
@@ -629,9 +637,9 @@ $$\begin{aligned}\sigma &amp;= \frac{150000}{30000} \\ &amp;= \boxed{5\ \text{MP
    e.target.value='';
  });
 
- const optionIds=['u1','u2','u3','marginTop','marginLeft','marginRight','marginBottom','letterSpace','penWidth','variationLevel','effectStrength','mathRoughness','customPaperWidth','customPaperHeight','sampleTraceOpacity','pressureSensitivity'];
- const checkIds=['mathSymbolsGrid','uppercase','guides','marginGuides','variation','lowercaseGrid','accentGrid','composeAccents','naturalPressure','inkBlot','inkBleed','inkSmudge','mathHandDrawn','sampleTraceToggle','tabletPressure'];
- const defaults={u1:1,u2:3,u3:3,marginTop:17,marginLeft:16,marginRight:14,marginBottom:15,letterSpace:0.5,penWidth:0.2,variationLevel:35,mathSymbolsGrid:true,accentGrid:true,composeAccents:true,uppercase:true,guides:true,marginGuides:false,variation:true,lowercaseGrid:false,naturalPressure:true,inkBlot:false,inkBleed:false,inkSmudge:false,mathHandDrawn:true,mathRoughness:45,effectStrength:50,customPaperWidth:210,customPaperHeight:297,sampleTraceOpacity:20,sampleTraceToggle:true,pressureSensitivity:100,tabletPressure:true,paperSize:'A4',paperOrientation:'portrait',inkColor:'#1c2a43'};
+ const optionIds=['u1','u2','u3','marginTop','marginLeft','marginRight','marginBottom','letterSpace','penWidth','variationLevel','effectStrength','mathRoughness','customPaperWidth','customPaperHeight','sampleTraceOpacity','pressureSensitivity','fatigueStrength','fatigueRamp'];
+ const checkIds=['mathSymbolsGrid','uppercase','guides','marginGuides','variation','lowercaseGrid','accentGrid','composeAccents','naturalPressure','inkBlot','inkBleed','inkSmudge','mathHandDrawn','sampleTraceToggle','tabletPressure','fatigue'];
+ const defaults={u1:1,u2:3,u3:3,marginTop:17,marginLeft:16,marginRight:14,marginBottom:15,letterSpace:0.5,penWidth:0.2,variationLevel:35,mathSymbolsGrid:true,accentGrid:true,composeAccents:true,uppercase:true,guides:true,marginGuides:false,variation:true,lowercaseGrid:false,naturalPressure:true,inkBlot:false,inkBleed:false,inkSmudge:false,mathHandDrawn:true,mathRoughness:45,effectStrength:50,customPaperWidth:210,customPaperHeight:297,sampleTraceOpacity:20,sampleTraceToggle:true,pressureSensitivity:100,tabletPressure:true,fatigue:false,fatigueStrength:60,fatigueRamp:2500,paperSize:'A4',paperOrientation:'portrait',inkColor:'#1c2a43'};
  function load(){try{const obj=JSON.parse(localStorage.getItem(KEY)||'{}');if(obj&&typeof obj==='object')samples=obj}catch(e){samples={}}
  try{const obj=JSON.parse(localStorage.getItem(PHRASES)||'{}');if(obj&&typeof obj==='object')phrases=obj}catch(e){phrases={}}
  try{const cfg=JSON.parse(localStorage.getItem(SETTINGS)||'{}');for(const id of optionIds){if(cfg[id]!==undefined)$(id).value=cfg[id]};for(const id of checkIds){if(cfg[id]!==undefined)$(id).checked=!!cfg[id]};if($('lowercaseGrid').checked&&$('uppercase').checked)$('uppercase').checked=false;if(typeof cfg.content==='string')$('content').value=cfg.content;if(typeof cfg.equationDraft==='string')$('equationDraft').value=cfg.equationDraft;if(['80','100','120','150'].includes(String(cfg.equationSize)))$('equationSize').value=cfg.equationSize;if(['center','left'].includes(cfg.equationAlign))$('equationAlign').value=cfg.equationAlign;if(cfg.phraseMode==='letters'||cfg.phraseMode==='hybrid')$('phraseMode').value=cfg.phraseMode;if(['fast','balanced','original'].includes(cfg.renderQuality))$('renderQuality').value=cfg.renderQuality;if(cfg.fastPrint!==undefined)$('fastPrint').checked=!!cfg.fastPrint;if(PAPER_PRESETS[cfg.paperSize]||cfg.paperSize==='Custom')$('paperSize').value=cfg.paperSize;if(['portrait','landscape'].includes(cfg.paperOrientation))$('paperOrientation').value=cfg.paperOrientation;if(isColor(cfg.inkColor))$('inkColor').value=cfg.inkColor;if(Number.isFinite(cfg.previewZoom))previewZoom=clampZoom(cfg.previewZoom);if(Number.isFinite(cfg.equationPreviewZoom))equationPreviewZoom=Math.max(50,Math.min(300,Math.round(cfg.equationPreviewZoom/10)*10));if(['visual','editable'].includes(cfg.wordMode))$('wordMode').value=cfg.wordMode;if(Number.isFinite(cfg.variationSeed))variationSeed=(cfg.variationSeed>>>0);if(Number.isInteger(cfg.variationPattern)&&cfg.variationPattern>0)variationPattern=cfg.variationPattern}catch(e){}
@@ -854,13 +862,24 @@ $$\begin{aligned}\sigma &amp;= \frac{150000}{30000} \\ &amp;= \boxed{5\ \text{MP
  // Preserve simple, nearly straight letterforms. Variations in placement and
  // pen pressure remain, but the geometry isn't warped into an S-shaped stroke.
  function isStraightGlyph(ch){return 'Il1i|!\''.includes(ch)}
- function variationFor(ch,idx,c){const s=c.variation?c.variationLevel/100:0,straight=isStraightGlyph(ch);
-  return {strength:straight?s*.035:s,width:1+(rand(ch,idx,1)-.5)*(straight?.045:.18)*s,height:1+(rand(ch,idx,2)-.5)*(straight?.045:.15)*s,
-   x:(rand(ch,idx,3)-.5)*.22*s,y:(rand(ch,idx,4)-.5)*(straight?.11:.30)*s,
-   tilt:(rand(ch,idx,5)-.5)*(straight?2:8)*s,pen:1+(rand(ch,idx,6)-.5)*(straight?.10:.22)*s,
-   opacity:1-(rand(ch,idx,7)*.10*s),spacing:(rand(ch,idx,8)-.5)*.28*s};
+ // Fatigue: 0 (fresh) -> 1 (worn out). Depends only on how many characters came before,
+ // so the same text always renders identically in preview, print and PDF.
+ function fatigueAt(idx,c){
+  if(!c.fatigue)return 0;
+  const k=Math.max(0,Math.min(1,c.fatigueStrength/100)),ramp=Math.max(50,c.fatigueRamp||2500);
+  const t=Math.max(0,Math.min(1,idx/ramp));
+  return k*t*t*(3-2*t);
  }
- function sharedDrift(idx,c){if(!c.variation)return 0;const amount=(c.variationLevel/100)*.12;return amount*(Math.sin((idx+variationSeed%31)/3.8)+.55*Math.sin((idx+variationSeed%17)/7.2));}
+ function variationFor(ch,idx,c){
+  const f=fatigueAt(idx,c),straight=isStraightGlyph(ch);
+  const s=Math.min(1.5,(c.variation?c.variationLevel/100:0)+f*.6);
+  const lean=f*(straight?2.5:5.5);
+  return {strength:straight?s*.035:s,width:1+(rand(ch,idx,1)-.5)*(straight?.045:.18)*s,height:(1+(rand(ch,idx,2)-.5)*(straight?.045:.15)*s)*(1-.09*f),
+   x:(rand(ch,idx,3)-.5)*.22*s,y:(rand(ch,idx,4)-.5)*(straight?.11:.30)*s,
+   tilt:(rand(ch,idx,5)-.5)*(straight?2:8)*s+lean,pen:1+(rand(ch,idx,6)-.5)*(straight?.10:.22)*s,
+   opacity:Math.max(.45,1-(rand(ch,idx,7)*.10*s)-f*.07),spacing:(rand(ch,idx,8)-.5)*.28*s+f*.10};
+ }
+ function sharedDrift(idx,c){const amount=(c.variation?(c.variationLevel/100)*.12:0)+fatigueAt(idx,c)*.22;if(!amount)return 0;return amount*(Math.sin((idx+variationSeed%31)/3.8)+.55*Math.sin((idx+variationSeed%17)/7.2));}
  function charHeightFactor(ch){const p=defaultPlacement(ch);return p.topEm-p.bottomEm;}
  function baseGlyphWidth(ch,g,c){const p=placementFor(ch,g);return Math.max(.4,Math.min(c.u2*1.9,c.u2*g.aspect*(p.topEm-p.bottomEm)))}
  function dimOf(ch,idx,c){if(ch===' ')return 2.15*c.u2/3;if(ch==='\t')return 8.6*c.u2/3;
@@ -1532,7 +1551,10 @@ $$\begin{aligned}\sigma &amp;= \frac{150000}{30000} \\ &amp;= \boxed{5\ \text{MP
  $('pageEditCancel').addEventListener('click',()=>finishPageEdit(false));
  $('pageEditDone').addEventListener('click',()=>finishPageEdit(true));
  function updateEffectsUI(){const enabled=$('inkBlot').checked||$('inkBleed').checked||$('inkSmudge').checked;$('effectStrengthValue').textContent=enabled?$('effectStrength').value+'%':'Off · '+$('effectStrength').value+'%';}
- function updateVariationUI(){const enabled=$('variation').checked,level=Number($('variationLevel').value);
+ function updateFatigueUI(){const on=$('fatigue').checked;$('fatigueBox').classList.toggle('is-off',!on);$('fatigueStrength').disabled=!on;$('fatigueRamp').disabled=!on;
+  const k=Number($('fatigueStrength').value);$('fatigueStrengthText').textContent=k+'% · '+(!on?'off':k===0?'none':k<25?'barely':k<55?'noticeable':k<80?'sloppy':'a mess');
+  $('fatigueRampText').textContent=Number($('fatigueRamp').value).toLocaleString('en-US')+' characters'}
+ function updateVariationUI(){updateFatigueUI();const enabled=$('variation').checked,level=Number($('variationLevel').value);
   $('realismBox').classList.toggle('is-off',!enabled);$('variationLevel').disabled=!enabled;
   const tone=level===0?'none':level<25?'very subtle':level<55?'subtle':level<80?'noticeable':'strong';
   $('variationText').textContent=level+'% · '+(enabled?tone:'off');$('variationPattern').textContent='Pattern '+variationPattern;
@@ -1579,9 +1601,10 @@ $$\begin{aligned}\sigma &amp;= \frac{150000}{30000} \\ &amp;= \boxed{5\ \text{MP
    if(event==='input')scheduleRender(110);else refresh();
   });
  }
+ $('fatigue').addEventListener('change',updateFatigueUI);$('fatigueStrength').addEventListener('input',updateFatigueUI);$('fatigueRamp').addEventListener('input',updateFatigueUI);
  $('renderQuality').addEventListener('change',refresh);$('fastPrint').addEventListener('change',()=>{document.body.classList.toggle('fast-print',$('fastPrint').checked);storeSettings()});document.body.classList.toggle('fast-print',$('fastPrint').checked);$('paperSize').addEventListener('change',refresh);$('paperOrientation').addEventListener('change',refresh);
  $('content').addEventListener('input',()=>scheduleRender(175));$('equationSize').addEventListener('change',refresh);$('equationAlign').addEventListener('change',refresh);$('equationDraft').addEventListener('input',()=>{storeSettings();renderEquationDraft()});$('phraseMode').addEventListener('change',refresh);$('refreshBtn').onclick=refresh;
- $('restoreBtn').onclick=()=>{$('renderQuality').value='balanced';$('fastPrint').checked=true;document.body.classList.add('fast-print');for(const id of optionIds)$(id).value=defaults[id];for(const id of ['mathSymbolsGrid','accentGrid','composeAccents','uppercase','lowercaseGrid','guides','marginGuides','variation','naturalPressure','inkBlot','inkBleed','inkSmudge','mathHandDrawn','sampleTraceToggle','tabletPressure'])$(id).checked=defaults[id];$('paperSize').value=defaults.paperSize;$('paperOrientation').value=defaults.paperOrientation;variationSeed=10091;variationPattern=1;$('phraseMode').value='hybrid';$('equationSize').value='100';$('equationAlign').value='center';$('inkColor').value=defaults.inkColor;updateCaseStatus();syncInkUI();updateThicknessUI();$('sampleTraceOpacityLabel').textContent=$('sampleTraceOpacity').value+'%';$('sampleTraceOpacity').disabled=false;$('pressureSensitivityValue').textContent=$('pressureSensitivity').value+'%';$('pressureSensitivity').disabled=false;redrawCanvas();redrawPhraseCanvas();refresh()};
+ $('restoreBtn').onclick=()=>{$('renderQuality').value='balanced';$('fastPrint').checked=true;document.body.classList.add('fast-print');for(const id of optionIds)$(id).value=defaults[id];for(const id of ['mathSymbolsGrid','accentGrid','composeAccents','uppercase','lowercaseGrid','guides','marginGuides','variation','naturalPressure','inkBlot','inkBleed','inkSmudge','mathHandDrawn','sampleTraceToggle','tabletPressure','fatigue'])$(id).checked=defaults[id];$('paperSize').value=defaults.paperSize;$('paperOrientation').value=defaults.paperOrientation;variationSeed=10091;variationPattern=1;$('phraseMode').value='hybrid';$('equationSize').value='100';$('equationAlign').value='center';$('inkColor').value=defaults.inkColor;updateCaseStatus();syncInkUI();updateThicknessUI();$('sampleTraceOpacityLabel').textContent=$('sampleTraceOpacity').value+'%';$('sampleTraceOpacity').disabled=false;$('pressureSensitivityValue').textContent=$('pressureSensitivity').value+'%';$('pressureSensitivity').disabled=false;redrawCanvas();redrawPhraseCanvas();refresh()};
  function printPage(){refresh();window.print()};$('printBtn').onclick=printPage;$('printTop').onclick=printPage;
  // V8.3: Self-contained .docx generation. No servers, CDN, fonts or libraries.
  // A Word file can be image-based (exact handwriting) OR editable (plain text).
