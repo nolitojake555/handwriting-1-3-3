@@ -549,7 +549,7 @@ $$\begin{aligned}\sigma &amp;= \frac{150000}{30000} \\ &amp;= \boxed{5\ \text{MP
 <script>
 'use strict';
 (function(){
- const ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,?!:-/()';
+ const ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,?!:-/()\'';
  const MATH_SYMBOLS='+−×÷=<>≤≥≠±√∑∫∏σπτγΔθμλφρΩαβεκηνω·∞°%[]{}|\\';
  const EXTRA='abcdefghijklmnopqrstuvwxyz';
  const ACCENT_MARKS='~´`^¨˚¸¯ˇ˘';
@@ -574,6 +574,7 @@ $$\begin{aligned}\sigma &amp;= \frac{150000}{30000} \\ &amp;= \boxed{5\ \text{MP
    if('~´`^¨˚¸¯ˇ˘'.includes(char))return {minY:char==='¸'?181:14,maxY:char==='¸'?211:43,maxW:100};
    if(lower){if(descent)return {minY:86,maxY:210,maxW:145};return {minY:small?86:48,maxY:175,maxW:145}}
    if(char==='.'||char===',')return {minY:155,maxY:char===','?198:176,maxW:90};
+   if(char==='\'')return {minY:48,maxY:92,maxW:50};
    if(char===':'||char===';')return {minY:109,maxY:189,maxW:85};
    if(/[+=<>×÷−±≤≥]/.test(char))return {minY:91,maxY:160,maxW:180};
    return {minY:48,maxY:175,maxW:185};
@@ -654,6 +655,7 @@ $$\begin{aligned}\sigma &amp;= \frac{150000}{30000} \\ &amp;= \boxed{5\ \text{MP
   if(isLowercase(ch))return LOWER_DESC.includes(ch)?{topEm:.73,bottomEm:-.28}:(LOWER_SHORT.includes(ch)?{topEm:.73,bottomEm:0}:{topEm:1,bottomEm:0});
   if(ch==='.'||ch===',')return {topEm:.30,bottomEm:0};
   if(ch===':'||ch===';')return {topEm:.62,bottomEm:0};
+  if(ch==='\'')return {topEm:1,bottomEm:.66};
   return {topEm:1,bottomEm:0};
  }
  // Unicode canonically decomposed characters (Ñ, ñ, á, É, ü, ç, etc.)
@@ -851,7 +853,7 @@ $$\begin{aligned}\sigma &amp;= \frac{150000}{30000} \\ &amp;= \boxed{5\ \text{MP
  function shapeFor(char,i){const variants=samples[char];if(!variants||!variants.length)return null;return variants[(Math.floor(rand(char,0,99)*variants.length)+i)%variants.length]}
  // Preserve simple, nearly straight letterforms. Variations in placement and
  // pen pressure remain, but the geometry isn't warped into an S-shaped stroke.
- function isStraightGlyph(ch){return 'Il1i|!'.includes(ch)}
+ function isStraightGlyph(ch){return 'Il1i|!\''.includes(ch)}
  function variationFor(ch,idx,c){const s=c.variation?c.variationLevel/100:0,straight=isStraightGlyph(ch);
   return {strength:straight?s*.035:s,width:1+(rand(ch,idx,1)-.5)*(straight?.045:.18)*s,height:1+(rand(ch,idx,2)-.5)*(straight?.045:.15)*s,
    x:(rand(ch,idx,3)-.5)*.22*s,y:(rand(ch,idx,4)-.5)*(straight?.11:.30)*s,
@@ -864,7 +866,7 @@ $$\begin{aligned}\sigma &amp;= \frac{150000}{30000} \\ &amp;= \boxed{5\ \text{MP
  function dimOf(ch,idx,c){if(ch===' ')return 2.15*c.u2/3;if(ch==='\t')return 8.6*c.u2/3;
   const composition=accentParts(ch,c);if(composition)return dimOf(composition.base,idx,c);
   const g=shapeFor(ch,idx),v=variationFor(ch,idx,c),factor=charHeightFactor(ch);
-  if(!g){const isThin='ilI1.,:;!|'.includes(ch);return (isThin?c.u2*.43:c.u2*.72)*factor+c.letterSpace}
+  if(!g){const isThin='ilI1.,:;!|\''.includes(ch);return (isThin?c.u2*.43:c.u2*.72)*factor+c.letterSpace}
   return Math.max(.15,baseGlyphWidth(ch,g,c)*v.width+c.letterSpace+v.spacing);
  }
  // Smooth spatial noise gives connected strokes the SAME deformation, so crossings
@@ -1392,7 +1394,7 @@ $$\begin{aligned}\sigma &amp;= \frac{150000}{30000} \\ &amp;= \boxed{5\ \text{MP
    else{line.items.push(item);line.w+=item.w}
    line.a=Math.max(line.a,item.a||c.u2*1.1);line.d=Math.max(line.d,item.d||c.u2*.12);
   }
-  function textPart(str,sourceBase){if(c.uppercase)str=str.toUpperCase();let i=0;
+  function textPart(str,sourceBase){str=str.replace(/[\u2018\u2019\u02BC]/g,"'");if(c.uppercase)str=str.toUpperCase();let i=0;
    while(i<str.length){if(str[i]==='\n'){if(!line.items.length)line.at=sourceBase+i;flush(true,sourceBase+i+1);i++;continue}
     if(str[i]===' '){put({kind:'space',w:dimOf(' ',seq++,c),start:sourceBase+i,end:sourceBase+i+1});i++;continue}
     const match=matchedPhrase(str,i,c,seq);if(match){put({kind:'phrase',w:match.advance,a:c.u2*1.1,d:c.u2*.15,match,idx:seq,start:sourceBase+i,end:sourceBase+i+match.actual.length});i+=match.actual.length;seq+=match.actual.length;characters+=match.actual.replace(/\s/g,'').length;phraseHits++;continue}
